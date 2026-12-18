@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b12">
+<meta name="description" content="Cyrillic Faker - công cụ trộn ký tự Latin và Cyrillic tương tự.">
+<title>Cyrillic Faker</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0b12;--panel:#151522;--line:#33334b;--text:#f4f1ff;--muted:#aaa6c1;--purple:#a18aff;--cyan:#6bd9e7}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 14px 42px;color:var(--text);font:16px/1.55 system-ui,sans-serif;background:radial-gradient(ellipse at 12% 0%,#2b2050,transparent 38%),radial-gradient(ellipse at 95% 15%,#12323a,transparent 30%),var(--bg)}
+.wrap{width:min(850px,100%);margin:auto}header{text-align:center;margin:16px 0 28px}.logo{display:inline-grid;place-items:center;width:54px;height:54px;border:1px solid #584b83;border-radius:17px;background:linear-gradient(145deg,#30234b,#16333a);color:var(--cyan);font-size:23px;font-weight:900}
+h1{margin:12px 0 3px;font-size:clamp(29px,6vw,42px);letter-spacing:-.04em}h1 span{color:var(--purple)}header p,.hint{color:var(--muted)}
+.panel{padding:clamp(18px,4vw,28px);border:1px solid var(--line);border-radius:22px;background:#151522ed;box-shadow:0 20px 70px #0006}
+.head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:9px}label{font-weight:750}.hint{font-size:13px}
+textarea{display:block;width:100%;min-height:125px;padding:15px;resize:vertical;border:1px solid #41405b;border-radius:14px;outline:none;background:#0d0d17;color:var(--text);font:16px/1.6 system-ui,sans-serif}
+textarea:focus{border-color:var(--purple);box-shadow:0 0 0 3px #a18aff22}
+.settings{margin:20px 0;padding:17px;border:1px solid var(--line);border-radius:15px;background:#10101b}
+.range{display:flex;justify-content:space-between;gap:10px}output{color:var(--cyan);font-weight:800}input[type=range]{width:100%;margin:16px 0 4px;accent-color:var(--purple)}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{min-height:44px;padding:10px 16px;border:1px solid transparent;border-radius:12px;background:linear-gradient(110deg,#aa91ff,#6bd9e7);color:#100d1d;font:inherit;font-weight:800;cursor:pointer}
+button:hover{filter:brightness(1.08)}button.secondary{background:#202034;border-color:var(--line);color:var(--text)}
+.out{margin-top:24px}.status{min-height:24px;color:#91e4b7;font-size:13px}
+.notice{margin-top:18px;padding:13px 15px;border:1px solid #594b2d;border-radius:13px;background:#29231588;color:#d9cda9;font-size:13px}
+footer{text-align:center;color:#77748d;font-size:12px;padding:20px 8px}
+@media(max-width:520px){.actions button{flex:1 1 100%}.head{align-items:flex-start;flex-direction:column;gap:2px}}
+</style>
+</head>
+<body><main class="wrap">
+<header><div class="logo" aria-hidden="true">Сf</div><h1>Cyrillic <span>Faker</span></h1><p>Trộn ký tự Latin và Cyrillic theo tỷ lệ bạn chọn.</p></header>
+<section class="panel">
+<div class="head"><label for="source">Văn bản gốc</label><span class="hint">Nhập hoặc dán nội dung</span></div>
+<textarea id="source" placeholder="Ví dụ: c4hihi" spellcheck="false"></textarea>
+<div class="settings"><div class="range"><label for="mix">Tỷ lệ ký tự thay thế</label><output id="mixValue">50%</output></div>
+<input id="mix" type="range" min="0" max="100" step="5" value="50">
+<div class="ends"><span>0% · Latin gốc</span><span>100% · Thay tối đa</span></div><p class="hint">Mỗi ký tự có cặp tương tự được chọn ngẫu nhiên theo tỷ lệ này.</p></div>
+<div class="actions"><button id="generate">✦ Tạo văn bản</button><button class="secondary" id="reshuffle">⟳ Xáo trộn lại</button><button class="secondary" id="copy">Sao chép kết quả</button><button class="secondary" id="clear">Xóa nội dung</button></div>
+<div class="out"><div class="head"><label for="result">Kết quả</label><span class="hint" id="count">0 ký tự</span></div><textarea id="result" readonly placeholder="Kết quả sẽ xuất hiện tại đây..." spellcheck="false"></textarea><p class="status" id="status" role="status" aria-live="polite"></p></div>
+<div class="notice"><b>Lưu ý:</b> Ký tự Cyrillic và Latin có thể trông giống nhau nhưng là mã Unicode khác nhau. Chỉ sử dụng cho thử nghiệm hiển thị, thiết kế hoặc nội dung cá nhân; không dùng để giả mạo danh tính hay đánh lừa người khác.</div>
+</section><footer>Chạy trực tiếp trên trình duyệt · Văn bản không được gửi lên máy chủ</footer>
+</main>
+<script>
+"use strict";
+const pairs=Object.freeze({A:"А",a:"а",B:"В",C:"С",c:"с",E:"Е",e:"е",H:"Н",K:"К",k:"к",M:"М",O:"О",o:"о",P:"Р",p:"р",T:"Т",X:"Х",x:"х",I:"І",i:"і",J:"Ј",j:"ј",S:"Ѕ",s:"ѕ"});
+const $=id=>document.getElementById(id), source=$("source"), result=$("result"), mix=$("mix"), status=$("status");
+mix.addEventListener("input",()=> $("mixValue").textContent=mix.value+"%");
+function generate(){const chance=Number(mix.value)/100;result.value=Array.from(source.value,ch=>pairs[ch]&&Math.random()<chance?pairs[ch]:ch).join("");$("count").textContent=Array.from(result.value).length+" ký tự";status.textContent="Đã tạo kết quả mới.";}
+$("generate").addEventListener("click",generate);
+$("reshuffle").addEventListener("click",()=>{if(!source.value){status.textContent="Hãy nhập văn bản trước.";source.focus();return;}generate();});
+$("copy").addEventListener("click",async()=>{if(!result.value){status.textContent="Chưa có kết quả để sao chép.";return;}try{await navigator.clipboard.writeText(result.value);status.textContent="Đã sao chép kết quả.";}catch{result.focus();result.select();status.textContent=document.execCommand("copy")?"Đã sao chép kết quả.":"Hãy chọn và sao chép thủ công."; }});
+$("clear").addEventListener("click",()=>{source.value="";result.value="";$("count").textContent="0 ký tự";status.textContent="Đã xóa nội dung.";source.focus();});
+source.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")generate();});
+</script></body></html>
