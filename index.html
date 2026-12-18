@@ -135,34 +135,4 @@ $("copy").addEventListener("click",async()=>{
 $("clear").addEventListener("click",()=>{source.value="";result.value="";updateCount();$("resultCount").textContent="Chưa có kết quả";announce("Đã xóa nội dung.");source.focus();});
 source.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")generate();});
 </script>
-</body></html>t-block"><div class="head"><label class="label" for="result"><span class="label-icon">✧</span> Kết quả</label><span class="meta" id="resultCount">Chưa có kết quả</span></div><textarea id="result" readonly placeholder="Kết quả sẽ xuất hiện tại đây..." spellcheck="false"></textarea><div class="bottom-row"><span class="status" id="status" role="status" aria-live="polite"></span><span class="meta">Ctrl + Enter để tạo nhanh</span></div></div>
-<div class="note"><strong>Lưu ý:</strong> Ký tự Cyrillic và Latin có thể trông giống nhau nhưng có mã Unicode khác nhau. Chỉ dùng cho thử nghiệm hiển thị và nội dung cá nhân, không dùng để giả mạo hay đánh lừa người khác.</div>
-</section>
-<footer>CYRILLIC FAKER <i></i> Miễn phí <i></i> Không tải văn bản lên máy chủ</footer>
-</main>
-<script>
-"use strict";
-const pairs=Object.freeze({A:"А",a:"а",B:"В",C:"С",c:"с",E:"Е",e:"е",H:"Н",K:"К",k:"к",M:"М",O:"О",o:"о",P:"Р",p:"р",T:"Т",X:"Х",x:"х",I:"І",i:"і",J:"Ј",j:"ј",S:"Ѕ",s:"ѕ"});
-const $=id=>document.getElementById(id),source=$("source"),result=$("result"),mix=$("mix"),status=$("status");
-const count=s=>Array.from(s).length;
-function updateCount(){$("sourceCount").textContent=count(source.value)+" ký tự";}
-source.addEventListener("input",updateCount);
-mix.addEventListener("input",()=>$("mixValue").textContent=mix.value+"%");
-function generate(){
- const chance=Number(mix.value)/100;
- result.value=Array.from(source.value,ch=>pairs[ch]&&Math.random()<chance?pairs[ch]:ch).join("");
- $("resultCount").textContent=count(result.value)+" ký tự";
- status.textContent="✓ Đã tạo kết quả mới.";
- result.classList.remove("pop");void result.offsetWidth;result.classList.add("pop");
-}
-$("generate").addEventListener("click",generate);
-$("reshuffle").addEventListener("click",()=>{if(!source.value){status.textContent="Hãy nhập văn bản trước.";source.focus();return;}generate();});
-$("copy").addEventListener("click",async()=>{
- if(!result.value){status.textContent="Chưa có kết quả để sao chép.";return;}
- try{await navigator.clipboard.writeText(result.value);status.textContent="✓ Đã sao chép kết quả.";}
- catch{result.focus();result.select();status.textContent=document.execCommand("copy")?"✓ Đã sao chép kết quả.":"Hãy chọn và sao chép thủ công.";}
-});
-$("clear").addEventListener("click",()=>{source.value="";result.value="";updateCount();$("resultCount").textContent="Chưa có kết quả";status.textContent="Đã xóa nội dung.";source.focus();});
-source.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter")generate();});
-</script>
 </body></html>
